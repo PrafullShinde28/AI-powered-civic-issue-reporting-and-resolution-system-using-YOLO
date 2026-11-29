@@ -11,4 +11,5 @@ export const workerApi = {
   reach: (id, payload) => client.post(`/worker/complaints/${id}/reach`, payload),
   progress: (id, formData) => client.post(`/worker/complaints/${id}/progress`, formData),
   resolve: (id, formData) => client.post(`/worker/complaints/${id}/resolve`, formData),
+  updateDutyStatus: (availability) => client.patch('/worker/duty-status', { availability }),
 };
