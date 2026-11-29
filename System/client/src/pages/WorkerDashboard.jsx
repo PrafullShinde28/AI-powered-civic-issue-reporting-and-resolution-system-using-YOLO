@@ -29,7 +29,7 @@ import WorkerDashboardSkeleton from '../components/skeletons/WorkerDashboardSkel
 import ConfirmDialog from '../components/common/ConfirmDialog';
 
 export default function WorkerDashboard() {
-  const { dbUser } = useApp();
+  const { dbUser, setDbUser } = useApp();
   const socket = useSocket();
   const navigate = useNavigate();
 
@@ -41,6 +41,7 @@ export default function WorkerDashboard() {
 
   // Socket presence states
   const [isOnline, setIsOnline] = useState('loading'); // 'loading' | 'online' | 'offline'
+  const [updatingDuty, setUpdatingDuty] = useState(false);
 
   // Loading states per task ID to track API progress
   const [acceptingId, setAcceptingId] = useState(null);
@@ -51,6 +52,53 @@ export default function WorkerDashboard() {
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectTargetId, setRejectTargetId] = useState(null);
   const [isRejecting, setIsRejecting] = useState(false);
+
+  const handleToggleDuty = async () => {
+    if (updatingDuty) return;
+    const current = dashboardData?.profile?.availability || dbUser?.availability || 'Available';
+    const nextStatus = current === 'Available' ? 'Offline' : 'Available';
+
+    // Optimistic UI updates
+    setDashboardData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          availability: nextStatus
+        }
+      };
+    });
+    if (setDbUser) {
+      setDbUser((prev) => (prev ? { ...prev, availability: nextStatus } : prev));
+    }
+
+    setUpdatingDuty(true);
+    try {
+      const res = await workerApi.updateDutyStatus(nextStatus);
+      if (res.data.success) {
+        toast.success(`Duty status updated to ${nextStatus}`);
+      }
+    } catch (err) {
+      // Revert on error
+      setDashboardData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            availability: current
+          }
+        };
+      });
+      if (setDbUser) {
+        setDbUser((prev) => (prev ? { ...prev, availability: current } : prev));
+      }
+      toast.error(err.response?.data?.message || err.message || 'Failed to update duty status');
+    } finally {
+      setUpdatingDuty(false);
+    }
+  };
 
   const loadData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
@@ -109,16 +157,34 @@ export default function WorkerDashboard() {
       loadData(false);
     };
 
+    const handleAvailabilityUpdate = (data) => {
+      console.log('🔄 Worker availability update received on Dashboard:', data);
+      if (data?.clerkId === dbUser?.clerkId || data?.workerId === dbUser?._id) {
+        setDashboardData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            profile: {
+              ...prev.profile,
+              availability: data.availability
+            }
+          };
+        });
+      }
+    };
+
     socket.on('notification', handleWorkerUpdate);
     socket.on('status-updated', handleWorkerUpdate);
     socket.on('worker-assigned', handleWorkerUpdate);
+    socket.on('worker-availability-updated', handleAvailabilityUpdate);
 
     return () => {
       socket.off('notification', handleWorkerUpdate);
       socket.off('status-updated', handleWorkerUpdate);
       socket.off('worker-assigned', handleWorkerUpdate);
+      socket.off('worker-availability-updated', handleAvailabilityUpdate);
     };
-  }, [socket, loadData]);
+  }, [socket, loadData, dbUser?.clerkId, dbUser?._id]);
 
   // Identify active task
   const activeTask = useMemo(() => {
@@ -315,12 +381,22 @@ export default function WorkerDashboard() {
              isOnline === 'loading' ? 'Checking presence...' : 'Offline'}
           </span>
 
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold border ${
-            profile?.availability === 'Available' ? 'bg-emerald-50 text-success border-emerald-200' : 'bg-amber-50 text-warning border-amber-205'
-          }`}>
-            <Activity className="w-3.5 h-3.5 mr-1 text-slate-400" />
+          <button
+            onClick={handleToggleDuty}
+            disabled={updatingDuty}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-bold border transition hover:scale-105 active:scale-95 cursor-pointer select-none ${
+              profile?.availability === 'Available' 
+                ? 'bg-emerald-50 text-success border-emerald-200 hover:bg-emerald-100' 
+                : profile?.availability === 'Busy'
+                ? 'bg-amber-50 text-warning border-amber-200 hover:bg-amber-100'
+                : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+            }`}
+            title="Click to toggle Duty Status (Available / Offline)"
+          >
+            <Activity className={`w-3.5 h-3.5 mr-1 ${profile?.availability === 'Available' ? 'text-success animate-pulse' : 'text-slate-400'}`} />
             Duty: {profile?.availability || 'Offline'}
-          </span>
+            <span className="ml-1 text-[8px] opacity-70">✎</span>
+          </button>
         </div>
       </div>
 
