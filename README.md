@@ -1,0 +1,326 @@
+﻿# 🏛️ JanSamadhan AI — AI-Powered Civic Issue Reporting & Resolution System
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![YOLOv11](https://img.shields.io/badge/YOLO-v11-FF6F00?logo=ultralytics)](https://ultralytics.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.19-000000?logo=express)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)](https://www.mongodb.com/)
+[![Redis](https://img.shields.io/badge/Redis-BullMQ-DC382D?logo=redis)](https://redis.io/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-5.0-646CFF?logo=vite)](https://vitejs.dev/)
+[![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?logo=pwa)](https://web.dev/progressive-web-apps/)
+
+**JanSamadhan AI** is a smart, automated civic issue reporting, automated verification, and resolution management platform. By leveraging fine-tuned **YOLO computer vision models**, **GIS spatial mapping**, **role-based portals**, and an **offline-ready Progressive Web App (PWA)**, JanSamadhan AI streamlines municipal problem reporting and resolution for citizens, municipal field workers, and municipal administrators.
+
+---
+
+## 📑 Table of Contents
+
+- [System Architecture](#-system-architecture)
+- [Key Features](#-key-features)
+  - [1. Citizen Portal](#1-citizen-portal)
+  - [2. Municipal Field Worker Portal](#2-municipal-field-worker-portal)
+  - [3. Municipal Admin Portal](#3-municipal-admin-portal)
+  - [4. AI Computer Vision Engine](#4-ai-computer-vision-engine)
+- [Tech Stack](#-tech-stack)
+- [Project Directory Structure](#-project-directory-structure)
+- [Environment Configuration](#-environment-configuration)
+- [Getting Started & Local Development](#-getting-started--local-development)
+  - [1. AI Microservice Setup](#1-ai-microservice-setup)
+  - [2. Backend Server Setup](#2-backend-server-setup)
+  - [3. Frontend Client Setup](#3-frontend-client-setup)
+- [📱 Progressive Web App (PWA) Guide](#-progressive-web-app-pwa-guide)
+  - [How to Install via Google Chrome (Desktop & Android)](#how-to-install-via-google-chrome-desktop--android)
+  - [Testing PWA in Chrome DevTools](#testing-pwa-in-chrome-devtools)
+- [Deployment Guide](#-deployment-guide)
+- [License](#-license)
+
+---
+
+## 🏗️ System Architecture
+
+```
+                                  ┌───────────────────────────────┐
+                                  │   Citizen / Worker / Admin    │
+                                  │   React 18 + Vite PWA Client  │
+                                  └───────────────┬───────────────┘
+                                                  │ (HTTP / WebSocket)
+                                                  ▼
+                                  ┌───────────────────────────────┐
+                                  │   Node.js / Express Server    │
+                                  │   (Auth, Queues, Socket.IO)   │
+                                  └───────┬───────────────┬───────┘
+                                          │               │
+                     ┌────────────────────┴───┐       ┌───┴────────────────────┐
+                     │ MongoDB Atlas & Redis  │       │   FastAPI AI Service   │
+                     │ (Persistent Database & │       │   (YOLO Detection &    │
+                     │  BullMQ Task Queue)    │       │    Delta Verification) │
+                     └────────────────────────┘       └────────────────────────┘
+```
+
+1. **Client (Frontend)**: React 18 SPA built with Vite, Tailwind CSS, Leaflet maps, Clerk authentication, and VitePWA for offline support and native app installation.
+2. **Server (Backend)**: Express API handling complaint state machines, geospatial proximity worker assignment, automated reminders, Socket.IO real-time events, and Redis queue orchestration.
+3. **AI Service (Microservice)**: FastAPI service loading trained YOLO weights (`best.pt`) to automatically classify civic issues (potholes, garbage dumps, broken streetlights, waterlogging) and verify resolution through before/after image delta comparison.
+
+---
+
+## ✨ Key Features
+
+### 1. Citizen Portal
+- **One-Click Issue Submission**: Upload issue photos with automatic GPS capture or interactive Leaflet map pin placement.
+- **AI Instant Detection**: Instant YOLO preview detecting issue categories, bounding boxes, and severity estimation.
+- **Live Complaint Tracking**: Real-time status updates (`SUBMITTED` ➔ `ASSIGNED` ➔ `IN_PROGRESS` ➔ `RESOLVED`).
+- **Interactive Map**: View issues in the citizen's neighborhood to avoid duplicate reports.
+
+### 2. Municipal Field Worker Portal
+- **Offline PWA Capabilities**: Installable directly onto mobile phones through Google Chrome with service-worker caching.
+- **Task Assignment & Routing**: View assigned issues, priority levels, and turnaround deadlines with direct turn-by-turn navigation.
+- **AI-Powered Resolution Verification**: Submit "after" photos onsite; the AI service verifies whether the reported issue has actually been rectified before closing the ticket.
+
+### 3. Municipal Admin Portal
+- **Live City GIS Map**: Heatmaps and geographic clustering of civic issues across wards and departments.
+- **Department & Worker Management**: Assign staff, rebalance workloads, and inspect worker GPS check-ins.
+- **Analytics & SLA Reporting**: Resolution rates, average resolution time, department performance metrics, and CSV report export.
+
+### 4. AI Computer Vision Engine
+- **Model**: Fine-tuned YOLO (`weights/best.pt`) tailored for municipal and civic issue datasets.
+- **Dual-Phase Inference**:
+  - `/api/v1/detect`: Extracts issue classes, confidence scores, and bounding boxes.
+  - `/api/v1/verify`: Downloads before-and-after resolution images, calculates delta improvement scores, and outputs a verification score (threshold: 70%+ improvement required for automated closure).
+
+---
+
+## 💻 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **AI / Computer Vision** | Python 3.10+, FastAPI, Ultralytics YOLO, PyTorch, Pillow, OpenCV |
+| **Backend API** | Node.js, Express.js, MongoDB Atlas (Mongoose), Redis (BullMQ, ioredis), Socket.IO, Winston Logger, Swagger UI |
+| **Authentication & Media** | Clerk Auth, Cloudinary CDN |
+| **Frontend Web / PWA** | React 18, Vite 5, Tailwind CSS, Lucide React, Leaflet & React-Leaflet, Recharts, VitePWA (Workbox) |
+
+---
+
+## 📁 Project Directory Structure
+
+```
+JanSamadhan-AI/
+├── .gitignore                     # Root gitignore (ignoring datasets, venv, node_modules, envs)
+├── README.md                      # Comprehensive project documentation
+└── System/
+    ├── .gitignore                 # System-level gitignore
+    ├── ai/                        # AI Python Microservice (FastAPI + YOLO)
+    │   ├── app/
+    │   │   ├── api/routes/        # detection.py, verification.py, health.py
+    │   │   ├── core/              # config.py, logger.py
+    │   │   ├── schemas/           # detection.py (Pydantic models)
+    │   │   ├── services/          # yolo_service.py (YOLO model loader & inference)
+    │   │   └── main.py            # FastAPI entrypoint
+    │   ├── datasets/              # Dataset files (ignored in git)
+    │   ├── weights/               # Trained model weights (best.pt)
+    │   ├── .env.example           # AI environment template
+    │   └── requirements.txt       # Python dependencies
+    ├── server/                    # Node.js Express REST API & Real-time Server
+    │   ├── src/
+    │   │   ├── config/            # DB, Redis, Cloudinary, Clerk, Axios config
+    │   │   ├── controllers/       # Route controllers (admin, citizen, worker, complaints)
+    │   │   ├── models/            # Mongoose schemas (Complaint, User, Department, etc.)
+    │   │   ├── routes/            # Express route definitions
+    │   │   ├── services/          # AI gateway, geocoding, notifications, worker assignment
+    │   │   ├── socket/            # Socket.IO handlers
+    │   │   ├── workers/           # BullMQ background workers
+    │   │   └── index.js           # Express application entrypoint
+    │   ├── .env.example           # Server environment template
+    │   └── package.json           # Node.js backend dependencies
+    └── client/                    # React + Vite Progressive Web App
+        ├── public/                # PWA icons (192px, 512px, apple-touch, SVG)
+        ├── src/
+        │   ├── components/        # Reusable UI components & PWAInstallPrompt
+        │   ├── context/           # AppContext, SocketContext
+        │   ├── layouts/           # Navbar, CitizenAppShell, AdminAppShell, WorkerAppShell
+        │   ├── pages/             # Citizen, Worker, Admin dashboards and workflows
+        │   ├── App.jsx            # Main React routing and guards
+        │   └── main.jsx           # Entrypoint
+        ├── .env.example           # Client environment template
+        ├── vite.config.js         # Vite + VitePWA Workbox configuration
+        └── package.json           # Frontend dependencies
+```
+
+---
+
+## ⚙️ Environment Configuration
+
+Each subproject has a dedicated `.env.example` file. Copy each example file to `.env` and fill in your keys:
+
+### 1. AI Service (`System/ai/.env`)
+```env
+APP_NAME=Civic AI Service
+AI_HOST=0.0.0.0
+AI_PORT=8000
+MODEL_PATH=weights/best.pt
+YOLO_CONFIDENCE=0.25
+YOLO_IOU=0.45
+MAX_IMAGE_SIZE_MB=10
+UPLOAD_FOLDER=uploads
+OUTPUT_FOLDER=outputs
+LOG_LEVEL=INFO
+MONGODB_URI=your_mongodb_uri_here
+```
+
+### 2. Backend Server (`System/server/.env`)
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+CLERK_SECRET_KEY=your_clerk_secret_key
+CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+CLIENT_URL=http://localhost:5173
+NODE_ENV=development
+
+# Cloudinary CDN
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# Redis / BullMQ
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+REDIS_URL=your_redis_connection_url
+
+# AI Microservice URL
+AI_SERVER_URL=http://127.0.0.1:8000/api/v1
+```
+
+### 3. Frontend Client (`System/client/.env`)
+```env
+VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+---
+
+## 🚀 Getting Started & Local Development
+
+### Prerequisites
+- **Node.js**: v18.x or higher
+- **Python**: 3.10 or higher
+- **Redis Server**: Local instance or cloud Redis (Upstash)
+- **MongoDB**: Local MongoDB or MongoDB Atlas cluster
+
+---
+
+### 1. AI Microservice Setup
+
+```bash
+# Navigate to AI folder
+cd System/ai
+
+# Create and activate a Python virtual environment
+python -m venv venv
+
+# On Windows:
+.\venv\Scripts\activate
+# On Linux/macOS:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Start FastAPI server
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+> The AI Service will be running at `http://127.0.0.1:8000` (Swagger docs at `http://127.0.0.1:8000/docs`).
+
+---
+
+### 2. Backend Server Setup
+
+```bash
+# Navigate to server folder
+cd System/server
+
+# Install Node modules
+npm install
+
+# Start server in development mode (with nodemon)
+npm run dev
+```
+> The Backend API will be running at `http://127.0.0.1:5000` (API Health at `http://127.0.0.1:5000/health`).
+
+---
+
+### 3. Frontend Client Setup
+
+```bash
+# Navigate to client folder
+cd System/client
+
+# Install dependencies
+npm install
+
+# Start Vite development server
+npm run dev
+```
+> The Client will be running at `http://localhost:5173`.
+
+---
+
+## 📱 Progressive Web App (PWA) Guide
+
+JanSamadhan AI is fully configured as an installable **Progressive Web App (PWA)** compliant with Google Chrome standards:
+- **Web App Manifest**: Full specification with high-res PNG icons (192x192, 512x512, maskable) and theme colors.
+- **Service Worker (Workbox)**: Automatically generated service worker caching application bundles, styles, and static assets for fast loading and offline resilience.
+- **Native Experience**: Runs standalone without browser address bar borders, ideal for municipal workers in the field.
+
+### How to Install via Google Chrome (Desktop & Android)
+
+#### On Google Chrome (Desktop - Windows/Mac/Linux):
+1. Open Google Chrome and navigate to `http://localhost:5173` (or your deployed HTTPS URL).
+2. Look at the right side of Chrome's **Omnibox (Address Bar)**. You will see an **Install icon** (a monitor with a down arrow).
+3. Alternatively, click the **"Install JanSamadhan App"** popup banner that automatically appears at the bottom of the screen.
+4. Click **Install**. JanSamadhan AI will install and open as a standalone desktop window, with its own icon in your taskbar / start menu.
+
+#### On Google Chrome (Android Mobile):
+1. Open Chrome on your Android smartphone and navigate to the application URL.
+2. An **"Add JanSamadhan AI to Home screen"** prompt banner will appear at the bottom.
+3. Tap **Add to Home screen** or open the Chrome menu (three dots in top right) and select **"Install app"**.
+4. The app will install onto your home screen and launcher like a native Android application.
+
+### Testing PWA in Chrome DevTools
+1. Press `F12` (or Right-Click ➔ **Inspect**) in Google Chrome.
+2. Go to the **Application** tab.
+3. Check the following sections:
+   - **Manifest**: Verify that `Name`, `Short Name`, `Start URL`, `Theme Color`, and `Icons` (192x192 and 512x512) load without warnings.
+   - **Service Workers**: Confirm that `sw.js` is registered, active, and running.
+   - **Storage**: Check cached assets under Cache Storage.
+4. Run a **Lighthouse Audit**:
+   - Go to the **Lighthouse** tab in DevTools.
+   - Select **Progressive Web App** category and click **Analyze page load**.
+   - Verify that all PWA criteria pass.
+
+---
+
+## 🌐 Deployment Guide
+
+### Recommended Cloud Deployment Setup
+
+| Component | Recommended Host | Notes |
+|---|---|---|
+| **Frontend PWA** | Vercel / Netlify / Cloudflare Pages | Configure build command `npm run build` and output directory `dist`. Add HTTPS (mandatory for PWA in production). |
+| **Backend Server** | Render / Railway / AWS EC2 / DigitalOcean | Ensure Node.js 18+, set environment variables, and connect to MongoDB Atlas & Redis. |
+| **AI Microservice** | Railway / AWS EC2 / Render (Docker) / GCP Cloud Run | Python 3.10+ container with PyTorch and trained weights file `weights/best.pt`. |
+
+### Docker Setup (Optional)
+
+You can containerize the services using Docker. Ensure your production domains are configured in:
+- `CLIENT_URL` on the server
+- `AI_SERVER_URL` on the server
+- `VITE_API_BASE_URL` on the client
+- HTTPS enabled (via Let's Encrypt / Cloudflare SSL) for complete PWA service worker operation.
+
+---
+
+## 📄 License
+
+This project is developed as an academic Final Year Engineering Project: **AI-Powered Civic Issue Reporting and Resolution System using YOLO**. All rights reserved.
