@@ -4,128 +4,69 @@ const AdminService =
 
 class AdminController {
 
-    /* ============================================================
-       OVERRIDE AI RESOLUTION
-    ============================================================ */
-
-    static async overrideResolution(
-        req,
-        res
-    ) {
-
-        try {
-
-            const {
-                decision,
-                reason = ""
-            } = req.body;
-
-
-            if (!decision) {
-
-                return res.status(400).json({
-
-                    success: false,
-
-                    message:
-                        "decision is required"
-
-                });
-
-            }
-
-
-            const complaint =
-                await AdminService.overrideResolution(
-
-                    req.params.id,
-
-                    req.user,
-
-                    decision,
-
-                    reason
-
-                );
-
-
-            return res.status(200).json({
-
-                success: true,
-
-                message:
-                    "AI resolution overridden successfully",
-
-                data:
-                    complaint
-
-            });
-
-        }
-
-        catch (error) {
-
-            console.error(
-                "❌ Admin Resolution Override Error:",
-                error
-            );
-
-            return res.status(400).json({
-
-                success: false,
-
-                message:
-                    error.message
-
-            });
-
-        }
-
-    }
-    /* ============================================================
-       ADMIN DASHBOARD ANALYTICS
-    ============================================================ */
-
-    static async dashboardAnalytics(req, res) {
-
-        try {
-
-            const data =
-                await AdminService.getDashboardAnalytics(
-                    req.user
-                );
-
-            return res.status(200).json({
-
-                success: true,
-
-                data
-
-            });
-
-        } catch (error) {
-
-            console.error(
-                "❌ Admin Analytics Error:",
-                error
-            );
-
-            return res.status(400).json({
-
-                success: false,
-
-                message:
-                    error.message
-
-            });
-
-        }
-
-    }
+/* ============================================================
+   OVERRIDE AI RESOLUTION
     /* ============================================================
    GET ALL COMPLAINTS
 ============================================================ */
 
+
+static async getComplaintDetails(
+    req,
+    res
+) {
+
+    try {
+
+        const data =
+            await AdminService.getComplaintDetails(
+
+                req.params.id,
+
+                req.user
+
+            );
+
+
+        return res.status(200).json({
+
+            success: true,
+
+            data
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "❌ Admin Complaint Details Error:",
+            error
+        );
+
+        return res.status(400).json({
+
+            success: false,
+
+            message:
+                error.message
+
+        });
+
+    }
+
+}
+
+    static async overridePriority(req, res) {
+
+    try {
+
+        const {
+            priority,
+            reason = ""
+        } = req.body;
+
+
+        if (!priority) {
     static async getComplaints(req, res) {
 
         try {
