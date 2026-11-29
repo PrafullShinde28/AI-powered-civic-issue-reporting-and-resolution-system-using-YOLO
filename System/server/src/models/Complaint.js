@@ -2,7 +2,9 @@ const mongoose = require("mongoose");
 
 const { Schema } = mongoose;
 
-//ENUMS
+/* ============================================================
+   ENUMS
+============================================================ */
 
 const COMPLAINT_STATUS = [
   "Pending",
@@ -38,7 +40,9 @@ const IMAGE_TYPES = [
   "After",
 ];
 
-//IMAGE SCHEMA
+/* ============================================================
+   IMAGE SCHEMA
+============================================================ */
 
 const imageSchema = new Schema(
   {
@@ -72,7 +76,9 @@ const imageSchema = new Schema(
   { _id: false }
 );
 
-//LOCATION SCHEMA
+/* ============================================================
+   LOCATION SCHEMA
+============================================================ */
 
 const locationSchema = new Schema(
   {
@@ -127,7 +133,9 @@ const locationSchema = new Schema(
   { _id: false }
 );
 
-//ASSIGNMENT SCHEMA
+/* ============================================================
+   ASSIGNMENT SCHEMA
+============================================================ */
 
 const assignmentSchema = new Schema(
   {
@@ -167,7 +175,9 @@ const assignmentSchema = new Schema(
   { _id: false }
 );
 
-//AI SUMMARY
+/* ============================================================
+   AI SUMMARY
+============================================================ */
 
 const aiSummarySchema = new Schema(
   {
@@ -223,6 +233,16 @@ const aiSummarySchema = new Schema(
       default: null,
     },
 
+    isCivicIssue: {
+      type: Boolean,
+      default: true,
+    },
+
+    nonCivicReason: {
+      type: String,
+      default: "",
+    },
+
     estimatedCompletionHours: {
       type: Number,
       default: 0,
@@ -236,7 +256,9 @@ const aiSummarySchema = new Schema(
   { _id: false }
 );
 
-//RESOLUTION SCHEMA
+/* ============================================================
+   RESOLUTION SCHEMA
+============================================================ */
 
 const resolutionSchema = new Schema(
   {
@@ -284,8 +306,9 @@ const resolutionSchema = new Schema(
       min: 0,
       max: 100,
     },
-
- //ADMIN OVERRIDE
+    /* ============================================================
+   ADMIN OVERRIDE
+============================================================ */
 
 adminOverride: {
     type: Boolean,
@@ -321,7 +344,9 @@ adminOverrideAt: {
   { _id: false }
 );
 
-//CITIZEN FEEDBACK
+/* ============================================================
+   CITIZEN FEEDBACK
+============================================================ */
 
 const feedbackSchema = new Schema(
   {
@@ -356,7 +381,9 @@ const feedbackSchema = new Schema(
   { _id: false }
 );
 
-//ANALYTICS
+/* ============================================================
+   ANALYTICS
+============================================================ */
 
 const analyticsSchema = new Schema(
   {
@@ -383,7 +410,9 @@ const analyticsSchema = new Schema(
   { _id: false }
 );
 
-//AUDIT
+/* ============================================================
+   AUDIT
+============================================================ */
 
 const auditSchema = new Schema(
   {
@@ -412,7 +441,9 @@ const auditSchema = new Schema(
   { _id: false }
 );
 
-//MAIN COMPLAINT SCHEMA
+/* ============================================================
+   MAIN COMPLAINT SCHEMA
+============================================================ */
 
 const complaintSchema = new Schema(
   {
@@ -520,7 +551,9 @@ const complaintSchema = new Schema(
   }
 );
 
-//INDEXES
+/* ============================================================
+   INDEXES
+============================================================ */
 
 complaintSchema.index({
     location: "2dsphere",
@@ -558,7 +591,9 @@ complaintSchema.index({
     "resolution.isResolved": 1,
 });
 
-//VIRTUALS
+/* ============================================================
+   VIRTUALS
+============================================================ */
 
 complaintSchema.virtual("timeline", {
     ref: "Timeline",
@@ -578,7 +613,9 @@ complaintSchema.virtual("citizenFeedback", {
     foreignField: "complaint",
 });
 
-//PRE SAVE
+/* ============================================================
+   PRE SAVE
+============================================================ */
 
 complaintSchema.pre("save", function (next) {
 
@@ -603,7 +640,9 @@ complaintSchema.pre("save", function (next) {
     next();
 });
 
-//INSTANCE METHODS
+/* ============================================================
+   INSTANCE METHODS
+============================================================ */
 
 complaintSchema.methods.markResolved = function () {
 
@@ -652,7 +691,9 @@ complaintSchema.methods.updateAIResult = function (
     return this.save();
 };
 
-//STATIC METHODS
+/* ============================================================
+   STATIC METHODS
+============================================================ */
 
 complaintSchema.statics.findPending = function () {
 
@@ -712,7 +753,9 @@ complaintSchema.statics.findByDepartment = function (
     });
 };
 
-//JSON SETTINGS
+/* ============================================================
+   JSON SETTINGS
+============================================================ */
 
 complaintSchema.set("toJSON", {
     virtuals: true,
@@ -722,7 +765,9 @@ complaintSchema.set("toObject", {
     virtuals: true,
 });
 
-//EXPORT
+/* ============================================================
+   EXPORT
+============================================================ */
 
 module.exports = mongoose.model(
     "Complaint",

@@ -1,21 +1,21 @@
 const ReportService =
-    require("../services/report/report.service");
+require("../services/report/report.service");
 
 class ReportController {
 
-    static async complaintCSV(req, res, next) {
+    static async complaintCSV(req,res,next){
 
-        try {
+        try{
 
-            const report =
+            const report=
 
-                await ReportService.generateComplaintReport();
+            await ReportService.generateComplaintReport();
 
             res.download(report.file);
 
         }
 
-        catch (err) {
+        catch(err){
 
             next(err);
 
@@ -25,4 +25,4 @@ class ReportController {
 
 }
 
-module.exports = ReportController;
+module.exports=ReportController;

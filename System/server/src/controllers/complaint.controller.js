@@ -1,17 +1,22 @@
 const ComplaintService = require("../services/complaint/complaint.service");
 
-// AI CATEGORY MAPPING
+/* ============================================================
+   AI CATEGORY MAPPING
+============================================================ */
+
 const AI_CATEGORY_MAP = {
     Pothole: "Pothole",
     Garbage: "Garbage Overflow",
     WaterLeak: "Water Leakage",
     Streetlight: "Broken Streetlight",
     RoadDamage: "Road Damage",
-    OpenManhole: "Other",
-    FallenTree: "Other",
+    OpenManhole: "Open Manhole",
+    FallenTree: "Fallen Tree",
 };
 
-//AI PRIORITY MAPPING
+/* ============================================================
+   AI PRIORITY MAPPING
+============================================================ */
 
 const AI_PRIORITY_MAP = {
     Pothole: "Medium",
@@ -25,8 +30,9 @@ const AI_PRIORITY_MAP = {
 
 class ComplaintController {
 
-// CREATE COMPLAINT
-    
+    /* ========================================================
+       CREATE COMPLAINT
+    ======================================================== */
 
 static async createComplaint(req, res, next) {
 
@@ -40,7 +46,10 @@ static async createComplaint(req, res, next) {
                         req.body.latitude,
 
                     longitude:
-                        req.body.longitude
+                        req.body.longitude,
+
+                    captureSessionId:
+                        req.body.captureSessionId
                 },
 
                 req.user,
@@ -69,7 +78,9 @@ static async createComplaint(req, res, next) {
 
 }
 
-// GET ALL
+    /* ========================================================
+       GET ALL
+    ======================================================== */
 
     static async getComplaints(req, res, next) {
 
@@ -96,7 +107,9 @@ static async createComplaint(req, res, next) {
 
     }
 
-    //GET SINGLE
+    /* ========================================================
+       GET SINGLE
+    ======================================================== */
 
     static async getComplaint(req, res, next) {
 
@@ -136,7 +149,9 @@ static async createComplaint(req, res, next) {
 
     }
 
-    //UPDATE STATUS
+    /* ========================================================
+       UPDATE STATUS
+    ======================================================== */
 
     static async updateStatus(req, res, next) {
 
@@ -174,7 +189,9 @@ static async createComplaint(req, res, next) {
 
     }
 
-    //ASSIGN WORKER
+    /* ========================================================
+       ASSIGN WORKER
+    ======================================================== */
 
     static async assignWorker(req, res, next) {
 
@@ -219,7 +236,9 @@ static async createComplaint(req, res, next) {
 
     }
 
-   //DELETE
+    /* ========================================================
+       DELETE
+    ======================================================== */
 
     static async deleteComplaint(req, res, next) {
 

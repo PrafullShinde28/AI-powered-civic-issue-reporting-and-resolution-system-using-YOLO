@@ -10,7 +10,7 @@ const devAuthMiddleware =
     require("../../middleware/devAuth.middleware");
 
 
-router.get(
+    router.get(
     "/ai",
     devAuthMiddleware,
     AdminAnalyticsController.ai

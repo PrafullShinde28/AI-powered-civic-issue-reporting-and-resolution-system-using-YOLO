@@ -207,6 +207,22 @@ const userSchema = new Schema(
             default: true,
         },
 
+        status: {
+            type: String,
+            enum: ["Active", "Inactive", "Suspended"],
+            default: "Active",
+        },
+
+        employeeId: {
+            type: String,
+            index: { unique: true, sparse: true },
+        },
+
+        designation: {
+            type: String,
+            default: "",
+        },
+
         lastLogin: {
             type: Date,
             default: Date.now,

@@ -693,10 +693,10 @@ if (
 
     });
 
-
-    throw new Error(
-        "AI verification indicates that the issue is not resolved. Worker must continue the work."
-    );
+    return {
+        complaint,
+        verification
+    };
 
 }
 
@@ -2436,6 +2436,48 @@ static async rejectComplaint(
 
         };
 
+    }
+
+    /* ============================================================
+       UPDATE DUTY STATUS (WORKER AVAILABILITY)
+    ============================================================ */
+    static async updateDutyStatus(worker, availability) {
+        if (!worker) {
+            throw new Error("Authenticated worker is required");
+        }
+
+        const validStatuses = ["Available", "Busy", "Offline", "On Leave"];
+        if (!validStatuses.includes(availability)) {
+            throw new Error(`Invalid availability status. Must be one of: ${validStatuses.join(", ")}`);
+        }
+
+        const user = await User.findById(worker._id);
+        if (!user) {
+            throw new Error("Worker profile not found");
+        }
+
+        user.availability = availability;
+        if (availability === "Available") {
+            user.isOnline = true;
+            user.lastSeenAt = new Date();
+        }
+        await user.save();
+
+        try {
+            const { getIO } = require("../../socket/socket");
+            const io = getIO();
+            if (io) {
+                io.emit("worker-availability-updated", {
+                    workerId: user._id,
+                    clerkId: user.clerkId,
+                    availability: user.availability
+                });
+            }
+        } catch (e) {
+            console.warn("Socket broadcast for duty status update:", e.message);
+        }
+
+        return user;
     }
 
 }
