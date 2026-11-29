@@ -6,7 +6,9 @@ const Department = require("../../models/Department");
 
 class AnalyticsService {
 
-    //   OVERVIEW
+    /* ============================================================
+       OVERVIEW
+    ============================================================ */
 
     static async getOverview() {
 
@@ -63,9 +65,9 @@ class AnalyticsService {
 
     }
 
-
-    //   MONTHLY TREND
-  
+    /* ============================================================
+       MONTHLY TREND
+    ============================================================ */
 
     static async getMonthlyTrend() {
 
@@ -117,8 +119,9 @@ class AnalyticsService {
 
     }
 
-    //   CATEGORY DISTRIBUTION
-
+    /* ============================================================
+       CATEGORY DISTRIBUTION
+    ============================================================ */
 
     static async getCategoryDistribution() {
 
@@ -154,7 +157,9 @@ class AnalyticsService {
 
     }
 
-    //   STATUS DISTRIBUTION
+    /* ============================================================
+       STATUS DISTRIBUTION
+    ============================================================ */
 
     static async getStatusDistribution() {
 
@@ -180,8 +185,9 @@ class AnalyticsService {
 
     }
 
-    //   PRIORITY DISTRIBUTION
-  
+    /* ============================================================
+       PRIORITY DISTRIBUTION
+    ============================================================ */
 
     static async getPriorityDistribution() {
 
@@ -207,9 +213,9 @@ class AnalyticsService {
 
     }
 
-
-    //   DEPARTMENT PERFORMANCE
-   
+    /* ============================================================
+       DEPARTMENT PERFORMANCE
+    ============================================================ */
 
     static async getDepartmentPerformance() {
 
@@ -223,9 +229,9 @@ class AnalyticsService {
 
     }
 
- 
-    //   WORKER PERFORMANCE
-   
+    /* ============================================================
+       WORKER PERFORMANCE
+    ============================================================ */
 
     static async getWorkerPerformance() {
 
@@ -248,8 +254,10 @@ class AnalyticsService {
         });
 
     }
- 
-    //   FEEDBACK ANALYTICS
+
+    /* ============================================================
+       FEEDBACK ANALYTICS
+    ============================================================ */
 
     static async getFeedbackAnalytics() {
 
@@ -281,8 +289,9 @@ class AnalyticsService {
 
     }
 
-    //   HEAT MAP
-   
+    /* ============================================================
+       HEAT MAP
+    ============================================================ */
 
     static async getHeatMap() {
 
@@ -304,8 +313,9 @@ class AnalyticsService {
 
     }
 
-       //COMPLETE ANALYTICS
-    
+    /* ============================================================
+       COMPLETE ANALYTICS
+    ============================================================ */
 
     static async getAnalytics() {
 

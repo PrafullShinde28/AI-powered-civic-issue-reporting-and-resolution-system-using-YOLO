@@ -1,123 +1,185 @@
 const NotificationService = require("../services/notification/notification.service");
 
 class NotificationController {
-  /* ============================================================
+
+    /* ============================================================
        GET ALL NOTIFICATIONS
     ============================================================ */
 
-  static async getNotifications(req, res, next) {
-    try {
-      const notifications = await NotificationService.getUserNotifications(
-        req.user.clerkId,
-      );
+    static async getNotifications(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        count: notifications.length,
+            const notifications =
+                await NotificationService.getUserNotifications(
+                    req.user.clerkId
+                );
 
-        data: notifications,
-      });
-    } catch (error) {
-      next(error);
+            return res.status(200).json({
+
+                success: true,
+
+                count: notifications.length,
+
+                data: notifications
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
 
-  /* ============================================================
+    /* ============================================================
        GET UNREAD NOTIFICATIONS
     ============================================================ */
 
-  static async getUnreadNotifications(req, res, next) {
-    try {
-      const notifications = await NotificationService.getUnreadNotifications(
-        req.user.clerkId,
-      );
+    static async getUnreadNotifications(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        count: notifications.length,
+            const notifications =
+                await NotificationService.getUnreadNotifications(
+                    req.user.clerkId
+                );
 
-        data: notifications,
-      });
-    } catch (error) {
-      next(error);
+            return res.status(200).json({
+
+                success: true,
+
+                count: notifications.length,
+
+                data: notifications
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
 
-  /* ============================================================
+    /* ============================================================
        MARK SINGLE NOTIFICATION AS READ
     ============================================================ */
 
-  static async markAsRead(req, res, next) {
-    try {
-      const notification = await NotificationService.markAsRead(req.params.id);
+    static async markAsRead(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        message: "Notification marked as read.",
+            const notification =
+                await NotificationService.markAsRead(
+                    req.params.id
+                );
 
-        data: notification,
-      });
-    } catch (error) {
-      next(error);
+            return res.status(200).json({
+
+                success: true,
+
+                message: "Notification marked as read.",
+
+                data: notification
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
 
-  /* ============================================================
+    /* ============================================================
        MARK ALL NOTIFICATIONS AS READ
     ============================================================ */
 
-  static async markAllAsRead(req, res, next) {
-    try {
-      const result = await NotificationService.markAllAsRead(req.user.clerkId);
+    static async markAllAsRead(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        message: result.message,
-      });
-    } catch (error) {
-      next(error);
+            const result =
+                await NotificationService.markAllAsRead(
+                    req.user.clerkId
+                );
+
+            return res.status(200).json({
+
+                success: true,
+
+                message: result.message
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
 
-  /* ============================================================
+    /* ============================================================
        DELETE SINGLE NOTIFICATION
     ============================================================ */
 
-  static async deleteNotification(req, res, next) {
-    try {
-      await NotificationService.deleteNotification(req.params.id);
+    static async deleteNotification(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        message: "Notification deleted successfully.",
-      });
-    } catch (error) {
-      next(error);
+            await NotificationService.deleteNotification(
+                req.params.id
+            );
+
+            return res.status(200).json({
+
+                success: true,
+
+                message: "Notification deleted successfully."
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
 
-  /* ============================================================
+    /* ============================================================
        DELETE ALL NOTIFICATIONS
     ============================================================ */
 
-  static async deleteAllNotifications(req, res, next) {
-    try {
-      await NotificationService.deleteAllNotifications(req.user.clerkId);
+    static async deleteAllNotifications(req, res, next) {
 
-      return res.status(200).json({
-        success: true,
+        try {
 
-        message: "All notifications deleted successfully.",
-      });
-    } catch (error) {
-      next(error);
+            await NotificationService.deleteAllNotifications(
+                req.user.clerkId
+            );
+
+            return res.status(200).json({
+
+                success: true,
+
+                message: "All notifications deleted successfully."
+
+            });
+
+        } catch (error) {
+
+            next(error);
+
+        }
+
     }
-  }
+
 }
 
 module.exports = NotificationController;

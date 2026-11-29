@@ -110,5 +110,21 @@ router.post(
     WorkerController.rejectComplaint
 );
 
+/* ============================================================
+   UPDATE DUTY STATUS (WORKER AVAILABILITY)
+============================================================ */
+
+router.patch(
+    "/duty-status",
+    devAuthMiddleware,
+    WorkerController.updateDutyStatus
+);
+
+router.put(
+    "/duty-status",
+    devAuthMiddleware,
+    WorkerController.updateDutyStatus
+);
+
 
 module.exports = router;

@@ -34,17 +34,21 @@ const authMiddleware = async (req, res, next) => {
         }
 
         const user = await User.findOne({
-            clerkId,
-            isActive: true
+            clerkId
         });
 
         if (!user) {
-
             return res.status(404).json({
                 success: false,
                 message: "User not found"
             });
+        }
 
+        if (user.status !== "Active") {
+            return res.status(403).json({
+                success: false,
+                message: "Account is suspended or inactive."
+            });
         }
 
         req.user = user;

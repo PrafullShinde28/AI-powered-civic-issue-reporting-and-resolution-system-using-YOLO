@@ -1,17 +1,17 @@
-const express = require("express");
+const express=require("express");
 
-const router = express.Router();
+const router=express.Router();
 
-const ReportController =
+const ReportController=
 
-    require("../controllers/report.controller");
+require("../controllers/report.controller");
 
 router.get(
 
-    "/complaints",
+"/complaints",
 
-    ReportController.complaintCSV
+ReportController.complaintCSV
 
 );
 
-module.exports = router;
+module.exports=router;

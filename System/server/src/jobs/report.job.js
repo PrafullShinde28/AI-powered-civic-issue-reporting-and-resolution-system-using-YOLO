@@ -1,7 +1,7 @@
 const cron = require("node-cron");
 
 const ReportService =
-    require("../services/report/report.service");
+require("../services/report/report.service");
 
 module.exports = () => {
 

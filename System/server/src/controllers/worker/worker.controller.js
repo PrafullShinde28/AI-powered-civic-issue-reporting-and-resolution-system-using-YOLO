@@ -525,6 +525,38 @@ static async startComplaint(req, res) {
 
     }
 
+    /* ============================================================
+       UPDATE DUTY STATUS (AVAILABILITY)
+    ============================================================ */
+    static async updateDutyStatus(req, res) {
+        try {
+            const { availability } = req.body;
+            if (!availability) {
+                return res.status(400).json({
+                    success: false,
+                    message: "availability is required"
+                });
+            }
+
+            const updatedUser = await WorkerService.updateDutyStatus(
+                req.user,
+                availability
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: `Duty status updated to ${availability}`,
+                data: updatedUser
+            });
+        } catch (error) {
+            console.error("❌ Update Duty Status Error:", error);
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+    }
+
 }
 
 module.exports = WorkerController;

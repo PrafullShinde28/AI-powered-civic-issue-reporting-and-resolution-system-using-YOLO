@@ -5,8 +5,11 @@ const WorkerAssignment = require("../../models/WorkerAssignment");
 const Feedback = require("../../models/Feedback");
 
 class DashboardService {
-       //ADMIN DASHBOARD
-   
+
+    /* ============================================================
+       ADMIN DASHBOARD
+    ============================================================ */
+
     static async getAdminDashboard() {
 
         const [
@@ -18,8 +21,9 @@ class DashboardService {
             recentComplaints
         ] = await Promise.all([
 
-               //Complaint Statistics
-         
+            /* -----------------------------
+               Complaint Statistics
+            ----------------------------- */
 
             Complaint.aggregate([
                 {
@@ -75,8 +79,9 @@ class DashboardService {
                 }
             ]),
 
-               //Category Distribution
-            
+            /* -----------------------------
+               Category Distribution
+            ----------------------------- */
 
             Complaint.aggregate([
                 {
@@ -92,8 +97,9 @@ class DashboardService {
                 }
             ]),
 
-               //Monthly Trend
-            
+            /* -----------------------------
+               Monthly Trend
+            ----------------------------- */
 
             Complaint.aggregate([
                 {
@@ -119,8 +125,10 @@ class DashboardService {
                 }
             ]),
 
-               //Worker Performance
-            
+            /* -----------------------------
+               Worker Performance
+            ----------------------------- */
+
             User.find({
                 role: "Worker"
             })
@@ -131,18 +139,18 @@ class DashboardService {
                 "performance.rating": -1
             }),
 
-        
-                   // Department Performance
-            
+            /* -----------------------------
+               Department Performance
+            ----------------------------- */
 
             Department.find()
             .select(
                 "name performance activeWorkers"
             ),
 
-            
-            //   Recent Complaints
-             
+            /* -----------------------------
+               Recent Complaints
+            ----------------------------- */
 
             Complaint.find()
             .sort({
@@ -171,9 +179,9 @@ class DashboardService {
 
     }
 
-     
-       //CITIZEN DASHBOARD
-    
+    /* ============================================================
+       CITIZEN DASHBOARD
+    ============================================================ */
 
     static async getCitizenDashboard(clerkId) {
 
@@ -224,9 +232,10 @@ class DashboardService {
         };
 
     }
- 
-     //  WORKER DASHBOARD
- 
+
+    /* ============================================================
+       WORKER DASHBOARD
+    ============================================================ */
 
     static async getWorkerDashboard(workerId) {
 
@@ -283,9 +292,9 @@ class DashboardService {
 
     }
 
-  
-       //DEPARTMENT DASHBOARD
-   
+    /* ============================================================
+       DEPARTMENT DASHBOARD
+    ============================================================ */
 
     static async getDepartmentDashboard(
         departmentId
@@ -331,6 +340,55 @@ class DashboardService {
 
         };
 
+    }
+
+    /* ============================================================
+       PUBLIC LANDING PAGE SUMMARY (REAL LIVE DATA)
+    ============================================================ */
+    static async getPublicSummary() {
+        const [
+            totalComplaints,
+            resolvedComplaints,
+            inProgressComplaints,
+            pendingComplaints,
+            totalWorkers,
+            totalCitizens,
+            departments,
+            latestComplaint,
+            recentComplaints
+        ] = await Promise.all([
+            Complaint.countDocuments(),
+            Complaint.countDocuments({ status: { $in: ['Resolved', 'Closed'] } }),
+            Complaint.countDocuments({ status: { $in: ['In Progress', 'Assigned'] } }),
+            Complaint.countDocuments({ status: 'Pending' }),
+            User.countDocuments({ role: 'Worker' }),
+            User.countDocuments({ role: 'Citizen' }),
+            Department.find({ isActive: { $ne: false } }).select('name code description email icon color'),
+            Complaint.findOne().sort({ createdAt: -1 }).populate('assignment.department', 'name code').populate('citizen', 'fullName firstName lastName'),
+            Complaint.find().sort({ createdAt: -1 }).limit(4).select('title category status priority location createdAt complaintImages aiData assignment').populate('assignment.department', 'name code')
+        ]);
+
+        const resolutionRate = totalComplaints > 0 
+            ? Math.round((resolvedComplaints / totalComplaints) * 100) 
+            : 0;
+
+
+        return {
+            stats: {
+                totalComplaints,
+                resolvedComplaints,
+                inProgressComplaints,
+                pendingComplaints,
+                resolutionRate: Number(resolutionRate),
+                totalWorkers,
+                totalCitizens,
+                totalDepartments: departments.length,
+                avgResponseHours: '< 24h'
+            },
+            departments,
+            latestComplaint,
+            recentComplaints
+        };
     }
 
 }
