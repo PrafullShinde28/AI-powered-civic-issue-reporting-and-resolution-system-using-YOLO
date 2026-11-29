@@ -46,6 +46,15 @@ const devAuthMiddleware = async (req, res, next) => {
             });
         }
 
+        if (user.status !== "Active") {
+            console.log("❌ USER IS INACTIVE/SUSPENDED:", user.status);
+            console.log("====================================\n");
+            return res.status(403).json({
+                success: false,
+                message: "Account is suspended or inactive."
+            });
+        }
+
         console.log("✅ USER FOUND");
         console.log("MongoDB ID:", user._id);
         console.log("Clerk ID:", user.clerkId);
